@@ -10,7 +10,8 @@
     "core.js",
     "multi.js",
     "bulles.css",
-    "icon.svg"
+    "icon.svg",
+    "multi-menu.js"
   ],
   "scores": {
     "board": "bulles",

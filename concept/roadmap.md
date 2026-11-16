@@ -1,6 +1,6 @@
 # Roadmap : bulles
 
-Instantané du 2026-11-16. Version courante : 2.1.0 (jeu statique, multijoueur par salons).
+Instantané du 2026-11-16. Version courante : 2.1.1 (jeu statique, multijoueur par salons).
 
 ## 2.2.0 (prochaine)
 - gameboard-002 : scores vérifiés par le serveur (`bulles` envoie encore ses scores depuis le navigateur)
@@ -16,6 +16,7 @@ Instantané du 2026-11-16. Version courante : 2.1.0 (jeu statique, multijoueur p
 - —
 
 ## Versions passées
+- **2.1.1** (2026-11-16) : Entrée Multijoueur : script dans un fichier à part
 - **2.1.0** (2026-11-16) : Entrée Multijoueur en direct
 
 - **2.0.0** (2026-11-16) : le jeu à plusieurs passe par swordfish

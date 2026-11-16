@@ -1,8 +1,8 @@
 # Roadmap : bulles
 
-Instantané du 2026-11-16. Version courante : 1.2.1 (jeu statique, multijoueur par salons).
+Instantané du 2026-11-16. Version courante : 2.0.0 (jeu statique, multijoueur par salons).
 
-## 1.3.0 (prochaine)
+## 2.1.0 (prochaine)
 - gameboard-002 : scores vérifiés par le serveur (`bulles` envoie encore ses scores depuis le navigateur)
 - Idée `prenom-d-enfant-au-classement-public` (gameboard) : prénom d'un enfant au classement public, accord d'un parent en dessous de 15 ans (`mineurs-et-majorite-numerique`, principal)
 
@@ -16,7 +16,7 @@ Instantané du 2026-11-16. Version courante : 1.2.1 (jeu statique, multijoueur p
 
 ## Versions passées
 
-- **1.2.1** (2026-11-16) : le jeu à plusieurs passe par swordfish
+- **2.0.0** (2026-11-16) : le jeu à plusieurs passe par swordfish
 Une ligne par version publiée (détail : `concept/releases/<version>.md`).
 
 - **1.2.0** (2026-11-04) : Rejoindre depuis le salon

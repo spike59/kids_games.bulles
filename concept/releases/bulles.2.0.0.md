@@ -1,10 +1,10 @@
 ---
-version: 1.2.1
+version: 2.0.0
 date: 2026-11-16
 title: "Le jeu à plusieurs passe par swordfish"
 ---
 
-**Importance : correctif.**
+**Importance : majeure (le salon à plusieurs passe de `/api/v1/hub` de gameboard à `/jeux/swordfish/hub` : le jeu à plusieurs exige swordfish).**
 
 - Le salon à plusieurs joint `/jeux/swordfish/hub` au lieu de `/api/v1/hub` de gameboard.
 - À plusieurs, le score n'est plus envoyé par le navigateur (`flushScore` retiré de `multi.js`) : c'est le serveur (swordfish) qui l'envoie avec sa clé.

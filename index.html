@@ -99,5 +99,10 @@
       </div>
     </section>
   </dialog>
+  <script type="module">
+    // l'état des parties à plusieurs, en direct (portail) : une pastille sur le bouton ; absent hors du site, le jeu marche sans
+    const lib = '/lib/multi-entry.js';
+    import(lib).then((m) => m.mountMultiEntry(document.getElementById('multi-btn'), { game: 'bulles', existing: true, badge: true })).catch(() => {});
+  </script>
 </body>
 </html>

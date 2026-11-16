@@ -1,6 +1,6 @@
 # entree multijoueur du menu
 
-**Statut** : à faire · créé le 2026-11-16 · chantier `interface-multijoueur` (`concept/tomove/jeux/chantiers/interface-multijoueur/plan.md` du principal)
+**Statut** : fait le 2026-11-16 (bulles 2.1.0) · créé le 2026-11-16 · chantier `interface-multijoueur` (`concept/tomove/jeux/chantiers/interface-multijoueur/plan.md` du principal)
 
 **En une phrase** : Vérifier l'interface réseau du jeu et brancher l'entrée « Multijoueur » du menu sur `mountMultiEntry` (bouton 👥 existant).
 

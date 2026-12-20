@@ -28,7 +28,7 @@ export function creerServeur({ base = basePath(process.env.BASE_PATH), version =
     let path;
     try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400, SECURITE); return res.end(); }
     // la racine (ou le chemin sans « / » final) mène au jeu ; tout autre chemin hors du jeu n'existe pas ici (le portail sert /lib/, pas l'image)
-    if (path === '/' || path === base.slice(0, -1)) { res.writeHead(302, { ...SECURITE, location: base }); return res.end(); }
+    if (base !== '/' && (path === '/' || path === base.slice(0, -1))) { res.writeHead(302, { ...SECURITE, location: base }); return res.end(); }
     if (!path.startsWith(base)) { res.writeHead(404, { ...SECURITE, 'content-type': 'text/plain; charset=utf-8' }); return res.end('introuvable'); }
     const nom = path.slice(base.length);
     if (nom === 'sante') {

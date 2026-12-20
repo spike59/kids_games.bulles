@@ -32,3 +32,14 @@ test('le serveur : santé, la racine mène au jeu, 404 hors du jeu, pas d’écr
     assert.equal((await fetch(`${b}/jeux/bulles/`, { method: 'POST' })).status, 405);
   } finally { s.close(); }
 });
+
+test('à la racine (BASE_PATH=/) : la page directement, sans boucle de redirection', async () => {
+  const s = creerServeur({ base: '/', version: '1' });
+  await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
+  const b = `http://127.0.0.1:${s.address().port}`;
+  try {
+    const r = await fetch(`${b}/`, { redirect: 'manual' });
+    assert.equal(r.status, 200);
+    assert.equal((await fetch(`${b}/sante`)).status, 200);
+  } finally { s.close(); }
+});

@@ -1,0 +1,32 @@
+// Le serveur de l'image : chemin de base, route de santé, fichiers de public/ seulement.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { basePath, fichier, creerServeur } from '../scripts/serveur.mjs';
+
+test('basePath : toujours entre deux « / »', () => {
+  assert.equal(basePath('/jeux/bulles/'), '/jeux/bulles/');
+  assert.equal(basePath('jeux/bulles'), '/jeux/bulles/');
+  assert.equal(basePath('/'), '/');
+  assert.equal(basePath(undefined), '/jeux/bulles/');
+});
+
+test('fichier : rien hors de public/', () => {
+  assert.match(fichier(''), /index\.html$/);
+  assert.equal(fichier('../package.json'), null);
+  assert.equal(fichier('../../etc/passwd'), null);
+});
+
+test('le serveur : santé, redirection vers le chemin de base, 404, pas d’écriture', async () => {
+  const s = creerServeur({ base: '/jeux/bulles/', version: '9.9.9' });
+  await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
+  const b = `http://127.0.0.1:${s.address().port}`;
+  try {
+    const sante = await fetch(`${b}/jeux/bulles/sante`);
+    assert.deepEqual(await sante.json(), { ok: true, jeu: 'bulles', version: '9.9.9' });
+    const r = await fetch(`${b}/autre`, { redirect: 'manual' });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), '/jeux/bulles/');
+    assert.equal((await fetch(`${b}/jeux/bulles/absent.js`)).status, 404);
+    assert.equal((await fetch(`${b}/jeux/bulles/`, { method: 'POST' })).status, 405);
+  } finally { s.close(); }
+});

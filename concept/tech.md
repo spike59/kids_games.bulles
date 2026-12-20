@@ -6,7 +6,7 @@
 Variante statique de la stack `web_game` (`dist/`, `game.json`).
 
 ## Écarts à la stack
-Pas de `api/ ui/ data/` (jeu statique).
+Pas de `api/ ui/ data/` (jeu statique). Depuis la 2.2.0 : une image Docker (`Dockerfile`, `scripts/serveur.mjs`), décrite par la section `docker` de `game.json` (standard saqiya, famille `statique`).
 
 ## Voir aussi
 - `apps/bulles/README.md` : lancement, API, tests.

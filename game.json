@@ -43,5 +43,25 @@
     "now": "hub de gameboard (serveur01)",
     "target": "swordfish"
   },
-  "analysedOn": "2026-11-10"
+  "analysedOn": "2026-11-10",
+  "docker": {
+    "famille": "statique",
+    "dockerfile": "Dockerfile",
+    "construire": null,
+    "demarrer": [
+      "node",
+      "scripts/serveur.mjs"
+    ],
+    "port": 8080,
+    "sante": "sante",
+    "variables": {
+      "BASE_PATH": "/jeux/bulles/"
+    },
+    "volumes": [],
+    "limites": {
+      "memoire": "64m",
+      "cpus": 0.25,
+      "pids": 32
+    }
+  }
 }

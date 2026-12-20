@@ -39,7 +39,7 @@ test('à la racine (BASE_PATH=/) : la page directement, sans boucle de redirecti
   const b = `http://127.0.0.1:${s.address().port}`;
   try {
     const r = await fetch(`${b}/`, { redirect: 'manual' });
-    assert.equal(r.status, 200);
+    assert.notEqual(r.status, 302, 'pas de redirection vers elle-même (public/ n’existe que dans l’image : 404 ici)');
     assert.equal((await fetch(`${b}/sante`)).status, 200);
   } finally { s.close(); }
 });

@@ -1,5 +1,5 @@
 // Bulles à plusieurs : salon (serveur, chat, salles), salle d'attente, partie et résultats.
-// Le serveur (hub de gameboard, serveur01) décide de tout : il crée les bulles et compte les points.
+// Le serveur (le swordfish de bulles, /jeux/bulles/srv) décide de tout : il crée les bulles et compte les points.
 // Ici on affiche ce qu'il envoie et on lui dit « j'éclate la bulle 12 ». Chacun a une couleur : sa couleur = +1 point,
 // la couleur d'un autre = −5 points. Le contour de l'écran prend la couleur des bulles qu'on doit éclater.
 import { sky, state, setScore, makeBubble, pop, savedName, saveName, cleanName, NAME } from './core.js';
@@ -47,7 +47,8 @@ export function open(h) {
 }
 
 function connect(name) {
-  const url = new URL('../../jeux/swordfish/hub', location.href);
+  // le swordfish de bulles, à côté du jeu (/jeux/bulles/srv/hub : un serveur de jeu par jeu, bulles-005)
+  const url = new URL('srv/hub', location.href);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   say('m-hint', 'Connexion…');
   ws = new WebSocket(url);

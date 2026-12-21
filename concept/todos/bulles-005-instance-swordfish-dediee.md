@@ -1,6 +1,6 @@
 # instance swordfish dédiée
 
-**Statut** : à faire · créé le 2026-11-16 · chantier `interface-multijoueur` (`concept/tomove/jeux/chantiers/interface-multijoueur/plan.md` du principal)
+**Statut** : fait le 2026-12-21 (saqiya-056), essai de bout en bout dans saqiya · créé le 2026-11-16 · chantier `interface-multijoueur` (`concept/tomove/jeux/chantiers/interface-multijoueur/plan.md` du principal)
 
 **En une phrase** : donner à bulles sa propre instance de swordfish (`/jeux/bulles/srv`), comme lili-kart.
 
@@ -15,3 +15,9 @@
 4. **Essai sur dev** : `./setup.sh run infra.generer`, puis `./setup.sh run niveau.start --niveau=dev` (arrêt du niveau dev à demander, règle 12) ; publier le client statique dans `data/services/publication-dev` (publication par niveau, saqiya 0.10.0) ; vérifier `GET /jeux/bulles/srv/api/version` et `/api/v1/multi`, puis une partie dans un navigateur.
 
 **Origine** : demande de l'administrateur du 2026-11-16 (un serveur de jeu dédié par jeu ; lili-kart d'abord, les autres suivent).
+
+## Fait le 2026-12-21 (saqiya-056)
+
+- `game.json` : `"server": "swordfish:0.3.0"`. Dans un niveau de saqiya, ajouter bulles ajoute `swordfish-bulles` (`GAMES=bulles`, `BASE_PATH=/jeux/bulles/srv`), et gameboard le suit (`SWORDFISH_URLS`) : plus de configuration à la main (la procédure de référence ci-dessus date de l'ancien système).
+- `multi.js` : le jeu joint le hub de son swordfish, `srv/hub` à côté de sa page (`/jeux/bulles/srv/hub`).
+- Prérequis `gameboard-013` fait le même jour (le salon de gameboard lit les salles de bulles dans le flux de son swordfish).

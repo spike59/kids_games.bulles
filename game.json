@@ -39,10 +39,7 @@
       "authoritative"
     ]
   },
-  "server": {
-    "now": "hub de gameboard (serveur01)",
-    "target": "swordfish"
-  },
+  "server": "swordfish:0.3.0",
   "analysedOn": "2026-11-10",
   "docker": {
     "famille": "statique",

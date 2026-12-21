@@ -84,6 +84,7 @@ function onMessage(m) {
     case 'chat': chat(m); break;
     case 'rooms': if (m.game === GAME) renderRooms(m.rooms); break;
     case 'room': onRoom(m.room); break;
+    case 'lobby': onLobby(m.lobby); break;
     case 'start': startPlay(m); break;
     case 'spawn': spawn(m.b); break;
     case 'popped': onPopped(m); break;
@@ -113,6 +114,19 @@ function renderRooms(list) {
 }
 
 // --- salle ---
+// Le lobby standard (saqiya-057) : l'écran de gameboard (/lib/lobby.js) affiche la vue lobby{lobby} du swordfish (durée choisie par le chef,
+// couleur choisie par chacun, prêt). Sans cet écran (jeu lancé seul) ou sans lobby{lobby} (ancien swordfish) : l'ancienne salle, inchangée.
+const lobbyLib = import('/lib/lobby.js').catch(() => null);
+let ecranLobby = null; // monté au premier lobby{lobby}
+async function onLobby(l) {
+  if (!ecranLobby) {
+    const lib = await lobbyLib;
+    if (!lib) return;
+    ecranLobby ??= lib.monterLobby($('m-lobby-std'), { envoyer: send });
+  }
+  for (const id of ['m-players', 'm-wait', 'm-start']) $(id).hidden = true;
+  ecranLobby.maj(l, me?.id);
+}
 // où est le joueur, pour la discussion du site (discussion.js) : le nom de la salle, ou null hors salle
 const annoncerSalle = (r) => globalThis.dispatchEvent(new CustomEvent('bulles:salle', { detail: r?.name ?? null }));
 
@@ -130,6 +144,7 @@ function onRoom(r) {
     return el('li', {}, dot, el('span', { textContent: p.name + (p.id === r.owner ? ' 👑' : '') + (p.id === me.id ? ' (toi)' : '') }));
   }));
   const owner = r.owner === me.id;
+  if (ecranLobby) return; // l'écran du lobby standard montre les joueurs et le bouton Lancer
   $('m-start').hidden = !owner;
   $('m-start').disabled = r.players.length < r.min;
   $('m-wait').textContent = owner ? (r.players.length < r.min ? `Il faut au moins ${r.min} joueurs.` : 'Tout le monde est prêt ? Lance la partie !') : 'En attente du lancement par le chef de la salle…';

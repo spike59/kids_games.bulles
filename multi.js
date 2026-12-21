@@ -42,8 +42,8 @@ export function open(h) {
   show('login');
   if (!dlg.open) dlg.showModal();
   $('m-name').focus();
-  // venu du salon avec un prénom déjà connu : on entre directement
-  if (intent && NAME.test(cleanName(savedName()))) connect(cleanName(savedName()));
+  // prénom déjà connu (un seul prénom par appareil, saqiya-057) : on entre directement, sans le redemander
+  if (NAME.test(cleanName(savedName()))) connect(cleanName(savedName()));
 }
 
 function connect(name) {
@@ -113,7 +113,11 @@ function renderRooms(list) {
 }
 
 // --- salle ---
+// où est le joueur, pour la discussion du site (discussion.js) : le nom de la salle, ou null hors salle
+const annoncerSalle = (r) => globalThis.dispatchEvent(new CustomEvent('bulles:salle', { detail: r?.name ?? null }));
+
 function onRoom(r) {
+  if (r?.id !== room?.id) annoncerSalle(r);
   room = r;
   if (mode === 'playing') { renderHud(); return; }
   if (r.status === 'finished') return; // les résultats arrivent avec « end »
@@ -218,6 +222,7 @@ export async function leaveRoom() {
     ws.close();
     ws = null;
   }
+  if (room) annoncerSalle(null);
   room = null;
   mode = 'login';
   hooks.onStop?.();
@@ -233,7 +238,7 @@ $('m-login-form').addEventListener('submit', (e) => {
 });
 $('m-create').addEventListener('click', () => send({ t: 'create', game: GAME }));
 $('m-start').addEventListener('click', () => send({ t: 'start' }));
-$('m-leave').addEventListener('click', () => { send({ t: 'leave' }); room = null; show('lobby'); send({ t: 'rooms', game: GAME }); });
+$('m-leave').addEventListener('click', () => { send({ t: 'leave' }); annoncerSalle(null); room = null; show('lobby'); send({ t: 'rooms', game: GAME }); });
 $('m-again').addEventListener('click', () => { send({ t: 'again' }); });
 $('m-result-leave').addEventListener('click', async () => { send({ t: 'leave' }); await leaveRoom(); dlg.close(); });
 $('m-chat-form').addEventListener('submit', (e) => {

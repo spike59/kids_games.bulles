@@ -51,3 +51,14 @@ L'envoi du score échoue sans bruit (pas de gameboard) et « Quitter » ramène 
 ## À plusieurs (1.1.0)
 
 Bouton 👥 : salon (prénom, chat), salles de 2 à 6 joueurs, manches de 60 s. Une couleur par joueur ; les bulles portent la couleur d'un joueur. Sa couleur : +1 ; celle d'un autre : −5. Le contour de l'écran prend sa couleur. Le serveur (hub de gameboard, `serveur01`) crée les bulles et compte les points ; le navigateur n'envoie que « j'éclate la bulle N ». Score envoyé au classement « Bulles à plusieurs » à la fin de manche, en pause, en quittant ou en fermant la page, s'il bat le record. Fichiers : `core.js` (commun), `multi.js` (salon et partie), `bulles.js` (seul).
+
+## Image Docker (standard saqiya)
+
+Bulles a aussi son image, pour être servi comme un service d'un niveau (saqiya 2 : une image par jeu, même statique).
+
+```
+docker build -t saqiya/bulles:essai .
+docker run --rm --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 saqiya/bulles:essai
+```
+
+La page est sur `http://127.0.0.1:8080/jeux/bulles/`, la santé sur `/jeux/bulles/sante`. `BASE_PATH` change le chemin (`/` pour la racine) et `PORT` le port. Tout ce qu'il faut pour l'ajouter à un niveau est dans la section `docker` de `game.json`. Tests : `npm test`.

@@ -1,5 +1,5 @@
 // Bulles à plusieurs : salon (serveur, chat, salles), salle d'attente, partie et résultats.
-// Le serveur (hub de gameboard, serveur01) décide de tout : il crée les bulles et compte les points.
+// Le serveur (le swordfish de bulles, /jeux/bulles/srv) décide de tout : il crée les bulles et compte les points.
 // Ici on affiche ce qu'il envoie et on lui dit « j'éclate la bulle 12 ». Chacun a une couleur : sa couleur = +1 point,
 // la couleur d'un autre = −5 points. Le contour de l'écran prend la couleur des bulles qu'on doit éclater.
 import { sky, state, setScore, makeBubble, pop, savedName, saveName, cleanName, NAME } from './core.js';
@@ -42,12 +42,13 @@ export function open(h) {
   show('login');
   if (!dlg.open) dlg.showModal();
   $('m-name').focus();
-  // venu du salon avec un prénom déjà connu : on entre directement
-  if (intent && NAME.test(cleanName(savedName()))) connect(cleanName(savedName()));
+  // prénom déjà connu (un seul prénom par appareil, saqiya-057) : on entre directement, sans le redemander
+  if (NAME.test(cleanName(savedName()))) connect(cleanName(savedName()));
 }
 
 function connect(name) {
-  const url = new URL('../../jeux/swordfish/hub', location.href);
+  // le swordfish de bulles, à côté du jeu (/jeux/bulles/srv/hub : un serveur de jeu par jeu, bulles-005)
+  const url = new URL('srv/hub', location.href);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   say('m-hint', 'Connexion…');
   ws = new WebSocket(url);
@@ -83,6 +84,7 @@ function onMessage(m) {
     case 'chat': chat(m); break;
     case 'rooms': if (m.game === GAME) renderRooms(m.rooms); break;
     case 'room': onRoom(m.room); break;
+    case 'lobby': onLobby(m.lobby); break;
     case 'start': startPlay(m); break;
     case 'spawn': spawn(m.b); break;
     case 'popped': onPopped(m); break;
@@ -112,7 +114,24 @@ function renderRooms(list) {
 }
 
 // --- salle ---
+// Le lobby standard (saqiya-057) : l'écran de gameboard (/lib/lobby.js) affiche la vue lobby{lobby} du swordfish (durée choisie par le chef,
+// couleur choisie par chacun, prêt). Sans cet écran (jeu lancé seul) ou sans lobby{lobby} (ancien swordfish) : l'ancienne salle, inchangée.
+const lobbyLib = import('/lib/lobby.js').catch(() => null);
+let ecranLobby = null; // monté au premier lobby{lobby}
+async function onLobby(l) {
+  if (!ecranLobby) {
+    const lib = await lobbyLib;
+    if (!lib) return;
+    ecranLobby ??= lib.monterLobby($('m-lobby-std'), { envoyer: send });
+  }
+  for (const id of ['m-players', 'm-wait', 'm-start']) $(id).hidden = true;
+  ecranLobby.maj(l, me?.id);
+}
+// où est le joueur, pour la discussion du site (discussion.js) : le nom de la salle, ou null hors salle
+const annoncerSalle = (r) => globalThis.dispatchEvent(new CustomEvent('bulles:salle', { detail: r?.name ?? null }));
+
 function onRoom(r) {
+  if (r?.id !== room?.id) annoncerSalle(r);
   room = r;
   if (mode === 'playing') { renderHud(); return; }
   if (r.status === 'finished') return; // les résultats arrivent avec « end »
@@ -125,6 +144,7 @@ function onRoom(r) {
     return el('li', {}, dot, el('span', { textContent: p.name + (p.id === r.owner ? ' 👑' : '') + (p.id === me.id ? ' (toi)' : '') }));
   }));
   const owner = r.owner === me.id;
+  if (ecranLobby) return; // l'écran du lobby standard montre les joueurs et le bouton Lancer
   $('m-start').hidden = !owner;
   $('m-start').disabled = r.players.length < r.min;
   $('m-wait').textContent = owner ? (r.players.length < r.min ? `Il faut au moins ${r.min} joueurs.` : 'Tout le monde est prêt ? Lance la partie !') : 'En attente du lancement par le chef de la salle…';
@@ -217,6 +237,7 @@ export async function leaveRoom() {
     ws.close();
     ws = null;
   }
+  if (room) annoncerSalle(null);
   room = null;
   mode = 'login';
   hooks.onStop?.();
@@ -232,7 +253,7 @@ $('m-login-form').addEventListener('submit', (e) => {
 });
 $('m-create').addEventListener('click', () => send({ t: 'create', game: GAME }));
 $('m-start').addEventListener('click', () => send({ t: 'start' }));
-$('m-leave').addEventListener('click', () => { send({ t: 'leave' }); room = null; show('lobby'); send({ t: 'rooms', game: GAME }); });
+$('m-leave').addEventListener('click', () => { send({ t: 'leave' }); annoncerSalle(null); room = null; show('lobby'); send({ t: 'rooms', game: GAME }); });
 $('m-again').addEventListener('click', () => { send({ t: 'again' }); });
 $('m-result-leave').addEventListener('click', async () => { send({ t: 'leave' }); await leaveRoom(); dlg.close(); });
 $('m-chat-form').addEventListener('submit', (e) => {

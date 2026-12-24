@@ -1,6 +1,6 @@
 # Roadmap : bulles
 
-Instantané du 2026-11-16. Version courante : 2.1.1 (jeu statique, multijoueur par salons).
+Instantané du 2026-12-24. Version courante : 2.2.0 (2026-12-24) (jeu statique, multijoueur par salons).
 
 ## 2.2.0 (prochaine)
 - gameboard-002 : scores vérifiés par le serveur (`bulles` envoie encore ses scores depuis le navigateur)
